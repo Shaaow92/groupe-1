@@ -840,6 +840,32 @@ export default function App() {
           </motion.div>
         </section>
 
+        {activeTab === 'vestiaire' && (
+          <section className="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-sm">
+            <div className="flex items-center justify-between gap-2 mb-3">
+              <h2 className="text-sm sm:text-base font-bold text-[#1B2A4A] flex items-center gap-2">
+                <Award className="w-4 h-4 text-[#4D7C6F]" />
+                <span>Barème des points de fidélité</span>
+              </h2>
+              <button onClick={() => setActiveTab('mes-points')} className="text-xs font-bold text-[#4D7C6F] hover:underline">Voir le détail →</button>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+              {LOYALTY_RULES.map((rule) => (
+                <div key={rule.id} className="flex items-center justify-between gap-2 rounded-xl bg-[#F8F7F4] border border-slate-200/70 px-3 py-2">
+                  <div className="min-w-0">
+                    <p className="text-xs font-bold text-[#1B2A4A] truncate">{rule.label}</p>
+                    <p className="text-[10px] text-slate-400">{rule.description}</p>
+                  </div>
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-[#4D7C6F] text-white text-[11px] font-extrabold shrink-0">
+                    <img src={fidPointLogo} alt="" className="w-3 h-3 object-contain" />
+                    +{rule.points} pts
+                  </span>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
         {activeTab === 'mes-points' ? (
           <section className="space-y-6">
             <div className="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-sm space-y-6">
