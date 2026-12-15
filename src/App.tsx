@@ -311,12 +311,12 @@ export default function App() {
         { taken: 1 }
       );
     } else if (delta > 0) {
-      earnedPts = pro ? 35 : 25;
+      earnedPts = 2 * delta;
       await awardMyLoyaltyPoints(
         earnedPts,
         'don_retour',
-        `Retour / Dépôt (${pro ? 'Pièce Pro' : 'Standard'}) : ${target.name}`,
-        { donated: 1 }
+        `Vêtement ramené au vestiaire (${delta}×) : ${target.name}`,
+        { donated: delta }
       );
     }
 
@@ -374,12 +374,11 @@ export default function App() {
       imageUrl: formImage.trim() || undefined,
     };
 
-    const pro = isProCategory(formCategory);
-    const earnedPts = (pro ? 35 : 25) * qty;
+    const earnedPts = 5 * qty;
     await awardMyLoyaltyPoints(
       earnedPts,
       'don_retour',
-      `Don au vestiaire (${qty}× ${formCategory}) : ${newItem.name}`,
+      `Vêtement apporté au vestiaire (${qty}× ${formCategory}) : ${newItem.name}`,
       { donated: qty }
     );
 
@@ -411,6 +410,11 @@ export default function App() {
       days: daysIncrement,
     });
     triggerToast(`Assiduité validée : ${label}`, 'success', points);
+  };
+
+  const handleInviteE2CReward = async () => {
+    await awardMyLoyaltyPoints(10, 'invite_e2c', 'Ramener un jeune de l’E2C au vestiaire');
+    triggerToast('Merci d’avoir ramené un jeune de l’E2C !', 'success', 10);
   };
 
   const handleExcelUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -888,27 +892,20 @@ export default function App() {
                     <span>Enregistrer ma présence à l’école (Assiduité E2C)</span>
                   </p>
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   <button
-                    onClick={() => handleMyAttendanceReward(10, 'Journée complète de présence', 1)}
+                    onClick={() => handleMyAttendanceReward(50, 'Présence à l’E2C', 1)}
                     className="p-3 rounded-xl text-left bg-white hover:bg-[#1B2A4A] hover:text-white border border-slate-200 transition-colors group"
                   >
                     <span className="block text-sm font-bold">+1 Journée présente</span>
-                    <span className="text-xs font-semibold text-[#4D7C6F] group-hover:text-amber-300">+10 points</span>
+                    <span className="text-xs font-semibold text-[#4D7C6F] group-hover:text-amber-300">+50 points</span>
                   </button>
                   <button
-                    onClick={() => handleMyAttendanceReward(25, 'Semaine complète (5/5 jours)', 5)}
-                    className="p-3 rounded-xl text-left bg-white hover:bg-[#1B2A4A] hover:text-white border border-slate-200 transition-colors group"
-                  >
-                    <span className="block text-sm font-bold">+1 Semaine complète (5/5)</span>
-                    <span className="text-xs font-semibold text-[#4D7C6F] group-hover:text-amber-300">+25 points</span>
-                  </button>
-                  <button
-                    onClick={() => handleMyAttendanceReward(100, 'Mois complet sans absence', 20)}
+                    onClick={handleInviteE2CReward}
                     className="p-3 rounded-xl text-left bg-[#EBF3F0] hover:bg-[#4D7C6F] hover:text-white border border-[#4D7C6F]/30 transition-colors group"
                   >
-                    <span className="block text-sm font-bold">+1 Mois complet assidu</span>
-                    <span className="text-xs font-semibold text-[#385C52] group-hover:text-white">+100 points</span>
+                    <span className="block text-sm font-bold">Ramener un jeune de l’E2C</span>
+                    <span className="text-xs font-semibold text-[#385C52] group-hover:text-white">+10 points</span>
                   </button>
                 </div>
               </div>
@@ -931,6 +928,7 @@ export default function App() {
                       { id: 'assiduite', label: 'Assiduité' },
                       { id: 'prise_tenue', label: 'Tenues prises' },
                       { id: 'don_retour', label: 'Dons / Retours' },
+                      { id: 'invite_e2c', label: 'Jeunes E2C' },
                     ] as const).map((tab) => (
                       <button
                         key={tab.id}
@@ -963,6 +961,8 @@ export default function App() {
                                   ? 'bg-[#1B2A4A] text-white'
                                   : tx.category === 'prise_tenue'
                                   ? 'bg-sky-100 text-sky-800'
+                                  : tx.category === 'invite_e2c'
+                                  ? 'bg-amber-100 text-amber-800'
                                   : 'bg-[#EBF3F0] text-[#385C52]'
                               }`}
                             >
@@ -970,6 +970,8 @@ export default function App() {
                                 ? 'Assiduité École'
                                 : tx.category === 'prise_tenue'
                                 ? 'Prise tenue'
+                                : tx.category === 'invite_e2c'
+                                ? 'Jeune E2C'
                                 : 'Don / Retour'}
                             </span>
                             <span className="text-xs text-slate-400">
@@ -1004,7 +1006,8 @@ export default function App() {
                   {([
                     { cat: 'assiduite', title: 'Assiduité École (E2C)', badge: 'bg-[#1B2A4A] text-white' },
                     { cat: 'prise_tenue', title: 'Prise d’une tenue', badge: 'bg-sky-700 text-white' },
-                    { cat: 'don_retour', title: 'Don ou Retour propre', badge: 'bg-[#4D7C6F] text-white' },
+                    { cat: 'don_retour', title: 'Don ou Retour au vestiaire', badge: 'bg-[#4D7C6F] text-white' },
+                    { cat: 'invite_e2c', title: 'Ramener un jeune de l’E2C', badge: 'bg-amber-600 text-white' },
                   ] as const).map((grp) => (
                     <div key={grp.cat} className="space-y-2">
                       <span className={`inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-lg ${grp.badge}`}>
@@ -1410,7 +1413,7 @@ export default function App() {
                         const isOut = item.quantity === 0;
                         const pro = isProCategory(item.category);
                         const takePts = pro ? 20 : 10;
-                        const returnPts = pro ? 35 : 25;
+                        const returnPts = 2;
                         return (
                           <motion.div
                             layout
@@ -1635,7 +1638,7 @@ export default function App() {
                     <span>Crédité sur votre compte ({currentStudent.fullName})</span>
                   </div>
                   <span className="text-xs font-extrabold text-[#4D7C6F]">
-                    +{(isProCategory(formCategory) ? 35 : 25) * Math.max(1, formQuantity)} pts
+                    +{5 * Math.max(1, formQuantity)} pts
                   </span>
                 </div>
 

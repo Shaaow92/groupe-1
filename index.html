@@ -62,13 +62,12 @@
       }
 
       const LOYALTY_RULES = [
-        { id: 'att-day', cat: 'assiduite', catLabel: 'Assiduité École', label: 'Journée complète de présence', desc: 'Sans retard injustifié', pts: 10 },
-        { id: 'att-week', cat: 'assiduite', catLabel: 'Assiduité École', label: 'Semaine complète (5/5 jours)', desc: 'Bonus de régularité hebdomadaire', pts: 25 },
-        { id: 'att-month', cat: 'assiduite', catLabel: 'Assiduité École', label: 'Mois complet sans absence', desc: 'Palier mensuel E2C', pts: 100 },
+        { id: 'presence-e2c', cat: 'assiduite', catLabel: 'Assiduité École', label: 'Présence à l’E2C', desc: 'Journée de présence validée à l’école', pts: 50 },
         { id: 'take-std', cat: 'prise_tenue', catLabel: 'Prise tenue', label: 'Prise vêtement du quotidien', desc: 'T-shirt, pull, pantalon, accessoire', pts: 10 },
         { id: 'take-pro', cat: 'prise_tenue', catLabel: 'Prise tenue', label: 'Prise tenue pro / entretien', desc: 'Veste, manteau, chemise, chaussures', pts: 20 },
-        { id: 'don-std', cat: 'don_retour', catLabel: 'Don / Retour', label: 'Dépôt vêtement en bon état', desc: 'Contribution au stock solidaire', pts: 25 },
-        { id: 'don-pro', cat: 'don_retour', catLabel: 'Don / Retour', label: 'Don pièce Pro / Retour propre', desc: 'Pièce pro ou retour lavé/repassé', pts: 35 },
+        { id: 'don-vetement', cat: 'don_retour', catLabel: 'Don / Retour', label: 'Vêtement apporté au vestiaire (don)', desc: 'Par vêtement propre et en bon état apporté', pts: 5 },
+        { id: 'retour-vetement', cat: 'don_retour', catLabel: 'Don / Retour', label: 'Vêtement ramené au vestiaire (retour)', desc: 'Par vêtement rendu après emprunt', pts: 2 },
+        { id: 'invite-jeune-e2c', cat: 'invite_e2c', catLabel: 'Jeune E2C', label: 'Ramener un jeune de l’E2C', desc: 'Accompagner un jeune de l’E2C au vestiaire solidaire', pts: 10 },
       ];
 
       function getSizesForCategory(cat) {
@@ -278,13 +277,13 @@
           setItems(items.map((i) => (i.id === id ? { ...i, quantity: nextQty } : i)));
 
           const pro = isProCategory(target.category);
-          const earned = delta < 0 ? (pro ? 20 : 10) : (pro ? 35 : 25);
+          const earned = delta < 0 ? (pro ? 20 : 10) : 2 * delta;
           if (delta < 0) {
             awardMyPoints(earned, 'prise_tenue', `Prise tenue (${pro ? 'Pièce Pro' : 'Quotidien'}) : ${target.name}`, { taken: 1 });
             notify(`Tenue ajoutée à votre historique`, 'success', earned);
           } else {
-            awardMyPoints(earned, 'don_retour', `Retour / Dépôt (${pro ? 'Pièce Pro' : 'Standard'}) : ${target.name}`, { donated: 1 });
-            notify(`Dépôt ajouté à votre historique`, 'success', earned);
+            awardMyPoints(earned, 'don_retour', `Vêtement ramené au vestiaire (${delta}×) : ${target.name}`, { donated: delta });
+            notify(`Retour enregistré sur votre compte`, 'success', earned);
           }
         };
 
@@ -320,8 +319,8 @@
             createdAt: new Date().toISOString(),
             imageUrl: formImage.trim() || undefined,
           };
-          const earned = (isProCategory(formCategory) ? 35 : 25) * qty;
-          awardMyPoints(earned, 'don_retour', `Don au vestiaire (${qty}× ${formCategory}) : ${newItem.name}`, { donated: qty });
+          const earned = 5 * qty;
+          awardMyPoints(earned, 'don_retour', `Vêtement apporté au vestiaire (${qty}× ${formCategory}) : ${newItem.name}`, { donated: qty });
           setItems([newItem, ...items]);
           setIsAddOpen(false);
           notify(`Don enregistré sur votre compte !`, 'success', earned);
@@ -537,10 +536,9 @@
 
                     <div className="space-y-2">
                       <p className="text-xs font-bold uppercase tracking-wider text-slate-500">Valider ma présence école (Assiduité E2C)</p>
-                      <div className="grid grid-cols-3 gap-2">
-                        <button onClick={() => { awardMyPoints(10, 'assiduite', 'Assiduité : Journée complète', { days: 1 }); notify(`Journée complète validée`, 'success', 10); }} className="py-2.5 px-2 rounded-xl text-xs font-bold bg-orange-50 hover:bg-[#EA580C] hover:text-white text-slate-800 border border-orange-200">+1 Jour (+10 pts)</button>
-                        <button onClick={() => { awardMyPoints(25, 'assiduite', 'Assiduité : Semaine complète (5/5)', { days: 5 }); notify(`Semaine complète validée`, 'success', 25); }} className="py-2.5 px-2 rounded-xl text-xs font-bold bg-orange-50 hover:bg-[#EA580C] hover:text-white text-slate-800 border border-orange-200">+1 Semaine (+25 pts)</button>
-                        <button onClick={() => { awardMyPoints(100, 'assiduite', 'Assiduité : Mois complet sans absence', { days: 20 }); notify(`Mois complet validé`, 'success', 100); }} className="py-2.5 px-2 rounded-xl text-xs font-bold bg-orange-100 hover:bg-[#EA580C] hover:text-white text-[#C2410C]">+1 Mois (+100 pts)</button>
+                      <div className="grid grid-cols-2 gap-2">
+                        <button onClick={() => { awardMyPoints(50, 'assiduite', 'Assiduité : Présence à l’E2C', { days: 1 }); notify(`Présence validée`, 'success', 50); }} className="py-2.5 px-2 rounded-xl text-xs font-bold bg-orange-50 hover:bg-[#EA580C] hover:text-white text-slate-800 border border-orange-200">+1 Jour présent (+50 pts)</button>
+                        <button onClick={() => { awardMyPoints(10, 'invite_e2c', 'Ramener un jeune de l’E2C au vestiaire'); notify(`Merci d’avoir ramené un jeune de l’E2C !`, 'success', 10); }} className="py-2.5 px-2 rounded-xl text-xs font-bold bg-orange-100 hover:bg-[#EA580C] hover:text-white text-[#C2410C]">Ramener un jeune E2C (+10 pts)</button>
                       </div>
                     </div>
                   </div>
@@ -557,6 +555,7 @@
                           { id: 'assiduite', label: 'Assiduité' },
                           { id: 'prise_tenue', label: 'Tenues' },
                           { id: 'don_retour', label: 'Dons' },
+                          { id: 'invite_e2c', label: 'Jeunes E2C' },
                         ].map((f) => (
                           <button key={f.id} onClick={() => setHistoryFilter(f.id)} className={`px-3 py-1 rounded-xl text-xs font-bold ${historyFilter === f.id ? 'bg-[#EA580C] text-white' : 'bg-orange-50 text-slate-600'}`}>{f.label}</button>
                         ))}
@@ -572,7 +571,7 @@
                             <div className="min-w-0">
                               <div className="flex items-center gap-2 flex-wrap">
                                 <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-orange-100 text-[#C2410C]">
-                                  {tx.category === 'assiduite' ? 'Assiduité' : tx.category === 'prise_tenue' ? 'Prise tenue' : 'Don / Retour'}
+                                  {tx.category === 'assiduite' ? 'Assiduité' : tx.category === 'prise_tenue' ? 'Prise tenue' : tx.category === 'invite_e2c' ? 'Jeune E2C' : 'Don / Retour'}
                                 </span>
                                 <span className="text-[11px] text-slate-400">
                                   {new Date(tx.timestamp).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })}
@@ -612,10 +611,17 @@
                         },
                         {
                           cat: 'don_retour',
-                          title: '🎁 Don ou Retour propre',
+                          title: '🎁 Don ou Retour au vestiaire',
                           headerCls: 'bg-[#EA580C] text-white',
                           cardCls: 'bg-orange-50/60 border-orange-200/70',
                           badgeCls: 'bg-[#EA580C] text-white',
+                        },
+                        {
+                          cat: 'invite_e2c',
+                          title: '🤝 Ramener un jeune de l’E2C',
+                          headerCls: 'bg-amber-600 text-white',
+                          cardCls: 'bg-amber-50/60 border-amber-200/70',
+                          badgeCls: 'bg-amber-600 text-white',
                         },
                       ].map((group) => (
                         <div key={group.cat} className={`rounded-2xl border p-4 space-y-3 ${group.cardCls}`}>
@@ -739,7 +745,7 @@
                             const isOut = item.quantity === 0;
                             const pro = isProCategory(item.category);
                             const takePts = pro ? 20 : 10;
-                            const retPts = pro ? 35 : 25;
+                            const retPts = 2;
                             return (
                               <div key={item.id} className={`bg-white rounded-2xl p-4 border flex flex-col justify-between gap-3.5 transition-all ${isOut ? 'border-slate-200/60 opacity-75 bg-slate-50' : 'border-orange-100 shadow-sm hover:border-orange-300'}`}>
                                 <div className="flex items-start gap-3.5">
@@ -799,7 +805,7 @@
                     </div>
                     <div className="p-3 rounded-2xl bg-orange-50/80 border border-orange-200 flex items-center justify-between">
                       <span className="flex items-center gap-1.5 text-xs font-bold text-slate-900"><img src="./fidpoint.png" alt="" className="w-4 h-4 object-contain" />Crédité sur votre compte ({currentStudent.fullName})</span>
-                      <span className="text-xs font-extrabold text-[#EA580C]">+{(isProCategory(formCategory) ? 35 : 25) * Math.max(1, Number(formQuantity) || 1)} pts</span>
+                      <span className="text-xs font-extrabold text-[#EA580C]">+{5 * Math.max(1, Number(formQuantity) || 1)} pts</span>
                     </div>
                     <div><label className="block text-xs font-semibold mb-1">Photo miniature URL (opt.)</label><input type="url" value={formImage} onChange={(e) => setFormImage(e.target.value)} placeholder="https://..." className="w-full rounded-xl border border-orange-200 px-3.5 py-2.5 text-sm" /></div>
                     <div className="grid grid-cols-2 sm:flex sm:justify-end gap-2 pt-2"><button type="button" onClick={() => setIsAddOpen(false)} className="px-4 py-3 sm:py-2.5 rounded-xl text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200">Annuler</button><button type="submit" className="px-5 py-3 sm:py-2.5 rounded-xl text-sm font-bold bg-[#EA580C] hover:bg-[#C2410C] text-white">Enregistrer mon don</button></div>

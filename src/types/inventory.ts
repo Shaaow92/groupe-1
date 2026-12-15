@@ -39,7 +39,7 @@ export interface StockMovement {
   timestamp: string;
 }
 
-export type LoyaltyEventCategory = 'assiduite' | 'prise_tenue' | 'don_retour';
+export type LoyaltyEventCategory = 'assiduite' | 'prise_tenue' | 'don_retour' | 'invite_e2c';
 
 export interface StudentMember {
   id: string;
@@ -73,25 +73,11 @@ export interface LoyaltyRule {
 
 export const LOYALTY_RULES: LoyaltyRule[] = [
   {
-    id: 'att-day',
+    id: 'presence-e2c',
     category: 'assiduite',
-    label: 'Journée complète de présence',
-    description: 'Assiduité validée à l’E2C sans retard injustifié',
-    points: 10,
-  },
-  {
-    id: 'att-week',
-    category: 'assiduite',
-    label: 'Semaine complète (5/5 jours)',
-    description: 'Bonus hebdomadaire de régularité à l’école',
-    points: 25,
-  },
-  {
-    id: 'att-month',
-    category: 'assiduite',
-    label: 'Mois complet sans absence injustifiée',
-    description: 'Palier mensuel d’engagement et de ponctualité',
-    points: 100,
+    label: 'Présence à l’E2C',
+    description: 'Journée de présence validée à l’école',
+    points: 50,
   },
   {
     id: 'take-std',
@@ -108,18 +94,25 @@ export const LOYALTY_RULES: LoyaltyRule[] = [
     points: 20,
   },
   {
-    id: 'don-std',
+    id: 'don-vetement',
     category: 'don_retour',
-    label: 'Don ou dépôt d’un vêtement',
-    description: 'Vêtement propre et en bon état apporté au vestiaire',
-    points: 25,
+    label: 'Vêtement apporté au vestiaire (don)',
+    description: 'Par vêtement propre et en bon état apporté',
+    points: 5,
   },
   {
-    id: 'don-pro',
+    id: 'retour-vetement',
     category: 'don_retour',
-    label: 'Don pièce Pro / Retour tenue propre',
-    description: 'Tenue professionnelle ou retour lavé/repassé après emprunt',
-    points: 35,
+    label: 'Vêtement ramené au vestiaire (retour)',
+    description: 'Par vêtement rendu après emprunt',
+    points: 2,
+  },
+  {
+    id: 'invite-jeune-e2c',
+    category: 'invite_e2c',
+    label: 'Ramener un jeune de l’E2C',
+    description: 'Accompagner un jeune de l’E2C au vestiaire solidaire',
+    points: 10,
   },
 ];
 
